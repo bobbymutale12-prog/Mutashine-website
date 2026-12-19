@@ -1,0 +1,33 @@
+# Mutashine Enterprise Limited - static website
+# Makes the new HTML site the homepage instead of the old WordPress install.
+
+# 1. Serve index.html first (cPanel's default prefers index.php = WordPress)
+DirectoryIndex index.html index.htm
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /
+
+# 2. Always use HTTPS
+RewriteCond %{HTTPS} !=on
+RewriteCond %{HTTP:X-Forwarded-Proto} !https
+RewriteRule ^(.*)$ https://%{HTTP_HOST}/$1 [R=301,L]
+
+# 3. Send the old WordPress homepage file to the new homepage
+RewriteCond %{THE_REQUEST} \s/+index\.php[\s?] [NC]
+RewriteRule ^index\.php$ / [R=301,L]
+
+# 4. Redirect old WordPress / WooCommerce page links to the new pages
+RewriteRule ^(shop|cart|checkout|my-account|product|product-category)(/.*)?$ / [R=301,L,NC]
+RewriteRule ^(about|about-us)/?$ /about.html [R=301,L,NC]
+RewriteRule ^(contact|contact-us)/?$ /contact.html [R=301,L,NC]
+RewriteRule ^(services|our-services)/?$ /services.html [R=301,L,NC]
+RewriteRule ^(projects|portfolio|gallery)/?$ /projects.html [R=301,L,NC]
+</IfModule>
+
+# Stop old WordPress pages being cached in place of the new ones
+<IfModule mod_headers.c>
+<FilesMatch "\.html$">
+Header set Cache-Control "no-cache, must-revalidate"
+</FilesMatch>
+</IfModule>
