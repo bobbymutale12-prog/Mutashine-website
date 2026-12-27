@@ -364,6 +364,7 @@ details p { padding: 0 48px 28px 0; }
 .clip:focus-visible { outline-offset: -6px; }
 video.clip { width: 100%; height: auto; object-fit: contain; clip-path: none; }
 .reel figcaption { padding-top: 12px; line-height: 1.4; font-weight: 700; color: var(--navy); }
+.reel .place { display: block; margin-top: 4px; font-size: .92rem; font-weight: 400; color: var(--body); }
 .reel.short figure:nth-child(n+9) { display: none; }
 .reel-more { margin-top: 36px; }
 .reel-set + .reel-set { margin-top: clamp(64px, 8vw, 112px); }
