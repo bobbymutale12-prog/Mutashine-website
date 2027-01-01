@@ -13,6 +13,10 @@ const INFO_EMAIL = "info@mutashineenterprise.com";
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
+/* Footer copyright year: changes by itself every New Year. The year typed in
+   the pages is the fallback, and a device with a wrong clock never shows an older one */
+$$(".year").forEach((y) => { y.textContent = Math.max(Number(y.textContent), new Date().getFullYear()); });
+
 /* Mobile menu */
 const menu = $(".menu"), nav = $(".nav");
 const setMenu = (open) => { nav.classList.toggle("open", open); menu.setAttribute("aria-expanded", open); };

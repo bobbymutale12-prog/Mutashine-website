@@ -422,7 +422,7 @@ form .btn { width: 100%; margin-top: 26px; min-height: 60px; }
 .foot .soon { display: block; padding: 5px 0; color: #666b85; }
 .legal { background: var(--navy); color: var(--body-inv); font-size: .92rem; }
 .legal .wrap { padding-block: 24px; }
-.legal p { max-width: none; }
+.legal p { max-width: none; text-align: center; text-wrap: balance; }
 
 .quick { display: none; }
 @media (max-width: 759px) {
