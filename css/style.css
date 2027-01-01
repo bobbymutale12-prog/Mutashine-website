@@ -420,6 +420,8 @@ form .btn { width: 100%; margin-top: 26px; min-height: 60px; }
 .foot a:hover { color: var(--navy); text-decoration: underline; text-decoration-color: var(--cyan); text-decoration-thickness: 2px; text-underline-offset: 5px; }
 .foot p + p { margin-top: 12px; }
 .foot .soon { display: block; padding: 5px 0; color: #666b85; }
+/* Phones: the stacked footer columns are centred */
+@media (max-width: 699px) { .foot { text-align: center; } .foot p { margin-inline: auto; text-wrap: balance; } }
 .legal { background: var(--navy); color: var(--body-inv); font-size: .92rem; }
 .legal .wrap { padding-block: 24px; }
 .legal p { max-width: none; text-align: center; text-wrap: balance; }
