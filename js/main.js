@@ -3,9 +3,11 @@
 /* SETTINGS
    FORM_ENDPOINT: paste the URL from a form service (for example Formspree) to
    receive assessment requests by email. While it is empty, the form opens
-   WhatsApp with the visitor's details already written, ready to send. */
+   WhatsApp with the visitor's details already written, ready to send.
+   SLIDE_SECONDS: how long each client review stays before the next slides in. */
 const FORM_ENDPOINT = "";
 const WHATSAPP_NUMBER = "260779395412";
+const SLIDE_SECONDS = 6;
 const INFO_EMAIL = "info@mutashineenterprise.com";
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -71,24 +73,61 @@ if (track) {
     q.before(box);
     box.append(q, b);
   });
+  /* Copies of the nearest slides sit at both ends, so the last review is
+     followed by the first and the slider never has to run backwards */
+  const n = slides.length, extra = Math.min(n, 6);
+  const copy = (s) => { const c = s.cloneNode(true); c.inert = true; c.setAttribute("aria-hidden", "true"); return c; };
+  const before = slides.slice(-extra).map(copy), after = slides.slice(0, extra).map(copy);
+  track.prepend(...before);
+  track.append(...after);
+  const all = [...before, ...slides, ...after];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  /* "at" runs from -extra to n + extra; anything outside 0 to n - 1 is a copy */
   let at = 0;
-  const left = (i) => slides[i].offsetLeft - slides[0].offsetLeft;
-  const show = () => { count.textContent = `${at + 1} of ${slides.length}`; };
-  const go = (i) => { at = (i + slides.length) % slides.length; track.scrollTo({ left: left(at) }); show(); };
-  $(".prev").addEventListener("click", () => go(at - 1));
-  $(".next").addEventListener("click", () => go(at + 1));
+  const left = (i) => all[i + extra].offsetLeft - all[0].offsetLeft;
+  const real = (i) => (i + n) % n;
+  const show = () => { count.textContent = `${real(at) + 1} of ${n}`; };
+  const jump = (i) => { at = i; track.scrollTo({ left: left(i), behavior: "instant" }); };
+  const go = (step) => {
+    if (at !== real(at)) jump(real(at));
+    at += step;
+    track.scrollTo({ left: left(at), behavior: calm.matches ? "instant" : "smooth" });
+    show();
+    wait();
+  };
+
+  /* Moves to the next review by itself. It holds still while a visitor is
+     pointing at, touching or tabbing through a review, or has one opened with
+     "Read more", and for visitors whose device is set to reduce motion. */
+  let auto, inView = false, touching = false;
+  const held = () => !inView || touching || document.hidden || calm.matches
+    || (matchMedia("(hover: hover)").matches && track.matches(":hover"))
+    || track.matches(":focus-visible") || $(":focus-visible", track)
+    || $('.more[aria-expanded="true"]', track);
+  const wait = () => {
+    clearTimeout(auto);
+    auto = setTimeout(() => { if (held()) { wait(); return; } count.setAttribute("aria-live", "off"); go(1); }, SLIDE_SECONDS * 1000);
+  };
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; wait(); }, { threshold: 0.3 }).observe(track);
+  track.addEventListener("touchstart", () => { touching = true; }, { passive: true });
+  ["touchend", "touchcancel"].forEach((t) => track.addEventListener(t, () => { touching = false; wait(); }));
+
+  /* Screen readers hear the position only when the visitor moves the slides */
+  const press = (step) => { count.setAttribute("aria-live", "polite"); go(step); };
+  $(".prev").addEventListener("click", () => press(-1));
+  $(".next").addEventListener("click", () => press(1));
   let timer;
   track.addEventListener("scroll", () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
-      const end = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
-      /* On wide screens the last slides share the final position */
-      if (end && left(at) >= track.scrollLeft - 4) return;
-      at = slides.reduce((best, _, i) =>
-        Math.abs(left(i) - track.scrollLeft) < Math.abs(left(best) - track.scrollLeft) ? i : best, 0);
+      if (touching) return;
+      const near = all.reduce((best, _, i) =>
+        Math.abs(left(i - extra) - track.scrollLeft) < Math.abs(left(best) - track.scrollLeft) ? i - extra : best, 0);
+      if (near === real(near)) at = near; else jump(real(near));
       show();
     }, 120);
   });
+  jump(0);
   show();
 }
 
